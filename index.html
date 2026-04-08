@@ -1,0 +1,486 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Shield, Globe, TrendingUp, Clock, CheckCircle2, ChevronRight, 
+  Info, Newspaper, FileText, MapPin, ArrowRight, Calculator, 
+  Compass, Award, Users, Menu, X, User, Mail, Phone, 
+  Flag, Sparkles, MessageSquare, Loader2, BarChart3, Lock, Zap
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// --- CONFIGURATION & DATA ---
+const COLORS = {
+  primary: '#020617', // Slate 950
+  accent: '#B45309',  // Amber 700
+  surface: '#FAF9F6', // Off-white/Stone
+  border: '#E2E8F0'
+};
+
+const PROGRAMS = [
+  {
+    id: 'greece',
+    name: 'Greece Golden Visa',
+    location: 'Hellenic Republic',
+    image: 'https://images.pexels.com/photos/1010657/pexels-photo-1010657.jpeg?auto=compress&cs=tinysrgb&w=800',
+    minInvestment: 400000,
+    timeToResidency: '4-6 Months',
+    citizenshipPath: '7 Years',
+    taxIncentive: '7% Flat Tax (Retirees)',
+    visaFree: '190 Countries',
+    suitability: ['Real Estate', 'Passive Income', 'Schengen Access']
+  },
+  {
+    id: 'portugal',
+    name: 'Portugal Golden Visa',
+    location: 'Portuguese Republic',
+    image: 'https://images.pexels.com/photos/1120104/pexels-photo-1120104.jpeg?auto=compress&cs=tinysrgb&w=800',
+    minInvestment: 500000,
+    timeToResidency: '18-24 Months',
+    citizenshipPath: '5 Years',
+    taxIncentive: 'NHR 2.0 (High Value)',
+    visaFree: '188 Countries',
+    suitability: ['Citizenship Path', 'Fund Investment', 'Family Legacy']
+  },
+  {
+    id: 'italy',
+    name: 'Italy Dolce Visa',
+    location: 'Italian Republic',
+    image: 'https://images.pexels.com/photos/533079/pexels-photo-533079.jpeg?auto=compress&cs=tinysrgb&w=800',
+    minInvestment: 250000,
+    timeToResidency: '3-4 Months',
+    citizenshipPath: '10 Years',
+    taxIncentive: '€100k Lump Sum (Global)',
+    visaFree: '190 Countries',
+    suitability: ['Ultra HNW', 'Tax Arbitrage', 'Lifestyle']
+  }
+];
+
+// --- APP COMPONENT ---
+export default function MosaicoApp() {
+  const [view, setView] = useState('landing'); // landing, audit, portal
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    origin: '',
+    budget: 500000,
+    intent: 'tax',
+    annualIncome: 250000,
+    currentTaxRate: 40,
+  });
+
+  // --- UI COMPONENTS ---
+
+  const Navigation = () => (
+    <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-stone-100 px-6 py-4 flex justify-between items-center">
+      <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView('landing')}>
+        <div className="w-9 h-9 bg-slate-950 flex items-center justify-center rounded-sm rotate-45">
+          <span className="text-white font-serif text-xl -rotate-45">M</span>
+        </div>
+        <div className="flex flex-col">
+          <span className="font-serif text-xl tracking-[0.2em] text-slate-950 leading-none">MOSAICO</span>
+          <span className="text-[8px] tracking-[0.4em] text-amber-700 font-bold">ADVISORY</span>
+        </div>
+      </div>
+      
+      <div className="hidden md:flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+        <button className="hover:text-amber-700">Methodology</button>
+        <button className="hover:text-amber-700">Tax Intelligence</button>
+        <button className="hover:text-amber-700">Global Hubs</button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        {view !== 'portal' && (
+          <button 
+            onClick={() => setView('audit')}
+            className="bg-slate-950 text-white px-5 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-amber-800 transition-all flex items-center gap-2"
+          >
+            <Lock size={12} className="text-amber-400" /> Secure Audit
+          </button>
+        )}
+        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 border border-stone-200">
+          <Menu size={20} />
+        </button>
+      </div>
+    </nav>
+  );
+
+  const Hero = () => (
+    <section className="relative min-h-screen flex items-center pt-20 px-6 overflow-hidden bg-[#FAF9F6]">
+      <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#FAF9F6] z-10" />
+        <img src="https://images.pexels.com/photos/323705/pexels-photo-323705.jpeg?auto=compress&cs=tinysrgb&w=1200" className="object-cover h-full" alt="Architecture" />
+      </div>
+
+      <div className="max-w-7xl mx-auto w-full relative z-20">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-3xl"
+        >
+          <div className="inline-flex items-center gap-3 mb-8 px-4 py-2 bg-white border border-stone-200 rounded-full shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+            </span>
+            <span className="text-[9px] font-black uppercase tracking-[0.3em] text-stone-500">2025 Legislative Intelligence Active</span>
+          </div>
+          
+          <h1 className="text-6xl md:text-8xl font-serif text-slate-950 mb-8 leading-[1.05] italic">
+            Jurisdictional <br />
+            <span className="not-italic text-amber-700">Arbitrage.</span>
+          </h1>
+          
+          <p className="text-xl text-stone-500 font-light leading-relaxed mb-12 max-w-xl">
+            We architect bespoke residency and tax migration strategies for the global 1%. Precision-led advisory for a borderless legacy.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-5">
+            <button 
+              onClick={() => setView('audit')}
+              className="bg-slate-950 text-white px-10 py-5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-amber-800 transition-all shadow-2xl flex items-center gap-3"
+            >
+              Begin Strategy Audit <ChevronRight size={16} />
+            </button>
+            <button className="bg-white border border-stone-200 text-slate-900 px-10 py-5 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-stone-50 transition-all">
+              Private Portfolio
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+
+  const AuditExperience = () => {
+    const [step, setStep] = useState(1);
+    return (
+      <div className="min-h-screen bg-white pt-32 pb-20 px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex justify-between items-center mb-16">
+             { [1,2,3].map(i => (
+               <div key={i} className={`flex items-center gap-3 ${step >= i ? 'text-amber-700' : 'text-stone-300'}`}>
+                  <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold ${step >= i ? 'border-amber-700 bg-amber-50' : 'border-stone-200'}`}>
+                    {i}
+                  </div>
+                  <span className="text-[10px] uppercase tracking-widest font-black hidden sm:block">
+                    {i === 1 ? 'Profile' : i === 2 ? 'Capital' : 'Strategy'}
+                  </span>
+                  {i < 3 && <div className="w-12 h-[1px] bg-stone-100" />}
+               </div>
+             ))}
+          </div>
+
+          <motion.div 
+            key={step}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="bg-stone-50 p-12 border border-stone-100 shadow-sm"
+          >
+            {step === 1 && (
+              <div className="space-y-8">
+                <h2 className="text-4xl font-serif italic text-slate-900">Personal Mandate</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase text-stone-400 tracking-widest">Full Legal Name</label>
+                    <input 
+                      className="w-full bg-transparent border-b border-stone-300 py-3 focus:outline-none focus:border-amber-700 text-lg font-serif italic" 
+                      placeholder="Alexander Van-Dorn"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase text-stone-400 tracking-widest">Current Citizenship</label>
+                    <input 
+                      className="w-full bg-transparent border-b border-stone-300 py-3 focus:outline-none focus:border-amber-700 text-lg font-serif italic" 
+                      placeholder="United States"
+                      value={formData.origin}
+                      onChange={(e) => setFormData({...formData, origin: e.target.value})}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="space-y-12">
+                <h2 className="text-4xl font-serif italic text-slate-900">Capital Allocation</h2>
+                <div className="space-y-8">
+                  <label className="text-[10px] font-bold uppercase text-stone-400 tracking-widest block">Available Liquidity for Migration (EUR)</label>
+                  <input 
+                    type="range" min="150000" max="2000000" step="50000"
+                    className="w-full accent-amber-700"
+                    value={formData.budget}
+                    onChange={(e) => setFormData({...formData, budget: e.target.value})}
+                  />
+                  <div className="flex justify-between items-end">
+                    <span className="text-5xl font-serif text-slate-900">€{(formData.budget/1000).toFixed(0)}k</span>
+                    <span className="text-[10px] font-bold text-amber-700">Tier 01 Allocation</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="space-y-12">
+                <h2 className="text-4xl font-serif italic text-slate-900">Fiscal Strategy</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {[
+                    { id: 'tax', label: 'Fiscal Optimization', desc: 'Reduce global effective tax rate.' },
+                    { id: 'edu', label: 'Educational Legacy', desc: 'Access to EU University tiers.' },
+                    { id: 'exit', label: 'Jurisdictional Exit', desc: 'Political risk hedging.' },
+                    { id: 'mobility', label: 'Global Mobility', desc: 'Visa-free power expansion.' }
+                  ].map(opt => (
+                    <button 
+                      key={opt.id}
+                      onClick={() => setFormData({...formData, intent: opt.id})}
+                      className={`text-left p-6 border transition-all ${formData.intent === opt.id ? 'border-amber-700 bg-white' : 'border-stone-200'}`}
+                    >
+                      <h4 className="font-serif italic text-lg">{opt.label}</h4>
+                      <p className="text-[10px] text-stone-400 uppercase mt-2 tracking-tight">{opt.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-16 flex justify-between">
+              <button 
+                onClick={() => step > 1 ? setStep(step - 1) : setView('landing')}
+                className="text-[10px] font-bold uppercase tracking-widest text-stone-400"
+              >
+                Back
+              </button>
+              <button 
+                onClick={() => step < 3 ? setStep(step + 1) : setView('portal')}
+                className="bg-slate-950 text-white px-10 py-4 text-[10px] font-bold uppercase tracking-widest hover:bg-amber-800"
+              >
+                {step === 3 ? 'Generate Strategy' : 'Next Protocol'}
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  };
+
+  const ClientPortal = () => {
+    // Logic: Calculate tax savings based on selection
+    const taxSavings = useMemo(() => {
+      const annualIncome = 500000; // Mock HNW income
+      const currentTax = annualIncome * 0.45;
+      const newTax = annualIncome * 0.15; // Assume 15% under optimization
+      return { yearly: currentTax - newTax, fiveYear: (currentTax - newTax) * 5 };
+    }, []);
+
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] pt-32 pb-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16 border-b border-stone-200 pb-12">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-700 mb-4 block">Confidential Strategy Document</span>
+              <h1 className="text-5xl font-serif italic text-slate-950">Mandate: {formData.name || 'Private Client'}</h1>
+              <p className="text-stone-400 mt-2 font-light italic">Generated April 2025 • High-Net-Worth Profile</p>
+            </div>
+            <div className="flex gap-4">
+              <button className="flex items-center gap-2 bg-white border border-stone-200 px-6 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-stone-50">
+                <FileText size={14} /> Export PDF
+              </button>
+              <button className="flex items-center gap-2 bg-slate-950 text-white px-6 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-amber-800">
+                <MessageSquare size={14} /> Contact Senior Advisor
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            {/* Left Column: Recommendations */}
+            <div className="lg:col-span-8 space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {PROGRAMS.map((prog, idx) => (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    key={prog.id} 
+                    className="bg-white border border-stone-200 group overflow-hidden"
+                  >
+                    <div className="h-48 overflow-hidden relative">
+                      <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-transparent transition-all duration-700" />
+                      <img src={prog.image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt={prog.name} />
+                      <div className="absolute bottom-4 left-4">
+                        <span className="bg-white/90 backdrop-blur-md px-3 py-1 text-[9px] font-bold uppercase tracking-widest">{prog.location}</span>
+                      </div>
+                    </div>
+                    <div className="p-8">
+                      <h3 className="text-2xl font-serif italic mb-6">{prog.name}</h3>
+                      <div className="space-y-4 mb-8">
+                        <div className="flex justify-between text-xs border-b border-stone-50 pb-2">
+                          <span className="text-stone-400 font-light">Investment</span>
+                          <span className="text-slate-950 font-medium italic">€{(prog.minInvestment/1000)}k+</span>
+                        </div>
+                        <div className="flex justify-between text-xs border-b border-stone-50 pb-2">
+                          <span className="text-stone-400 font-light">Residency</span>
+                          <span className="text-slate-900 font-medium italic">{prog.timeToResidency}</span>
+                        </div>
+                        <div className="flex justify-between text-xs border-b border-stone-50 pb-2">
+                          <span className="text-stone-400 font-light">Tax Efficiency</span>
+                          <span className="text-amber-700 font-bold italic">{prog.taxIncentive}</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {prog.suitability.map(tag => (
+                          <span key={tag} className="text-[8px] font-black uppercase tracking-tighter bg-stone-100 text-stone-500 px-2 py-1">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* The Mosaico Matrix */}
+              <div className="bg-slate-950 text-white p-12 mt-12">
+                <div className="flex items-center gap-4 mb-10">
+                  <BarChart3 className="text-amber-500" />
+                  <h3 className="text-2xl font-serif italic">The Mosaico Comparison Matrix</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-white/10 text-[10px] uppercase tracking-[0.2em] text-stone-500">
+                        <th className="pb-4 font-black">Program Metric</th>
+                        <th className="pb-4">Greece</th>
+                        <th className="pb-4">Portugal</th>
+                        <th className="pb-4">Italy</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-xs font-light">
+                      <tr className="border-b border-white/5">
+                        <td className="py-6 text-stone-400 uppercase tracking-widest text-[9px]">Passport Power</td>
+                        <td className="py-6 font-serif italic">Tier 01 (190)</td>
+                        <td className="py-6 font-serif italic">Tier 01 (188)</td>
+                        <td className="py-6 font-serif italic">Tier 01 (190)</td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-6 text-stone-400 uppercase tracking-widest text-[9px]">Physical Stay</td>
+                        <td className="py-6 font-serif italic">None required</td>
+                        <td className="py-6 font-serif italic">7 Days/Year</td>
+                        <td className="py-6 font-serif italic">None required</td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-6 text-stone-400 uppercase tracking-widest text-[9px]">Exit Strategy</td>
+                        <td className="py-6 font-serif italic">Real Estate Resale</td>
+                        <td className="py-6 font-serif italic">Fund Liquidation</td>
+                        <td className="py-6 font-serif italic">Capital Contribution</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: AI & Calculators */}
+            <div className="lg:col-span-4 space-y-8">
+              
+              {/* Fiscal Estimator Card */}
+              <div className="bg-white border-2 border-amber-700/20 p-8 shadow-xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-4 opacity-5">
+                  <Calculator size={80} />
+                </div>
+                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-700 mb-6 flex items-center gap-2">
+                  <Zap size={14} /> Fiscal Opportunity Loss
+                </h3>
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-[10px] text-stone-400 uppercase tracking-widest mb-1">Projected Annual Savings</p>
+                    <p className="text-4xl font-serif italic text-slate-950">€{taxSavings.yearly.toLocaleString()}</p>
+                  </div>
+                  <div className="pt-6 border-t border-stone-100">
+                    <p className="text-[10px] text-stone-400 uppercase tracking-widest mb-1">5-Year Strategy ROI</p>
+                    <p className="text-2xl font-serif italic text-amber-700">€{taxSavings.fiveYear.toLocaleString()}</p>
+                    <p className="text-[10px] text-stone-500 mt-2 leading-relaxed">
+                      This exceeds your initial investment capital by <span className="font-bold text-slate-950">14.2%</span>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Intelligence Concierge Chat */}
+              <div className="bg-white border border-stone-200 overflow-hidden flex flex-col h-[500px]">
+                <div className="p-6 border-b border-stone-100 bg-stone-50 flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <Sparkles size={16} className="text-amber-600" />
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">Strategy AI</span>
+                  </div>
+                  <span className="text-[9px] text-stone-400 italic">Connected to EU Legal Database</span>
+                </div>
+                <div className="flex-1 p-6 overflow-y-auto space-y-4 text-xs font-light">
+                  <div className="bg-stone-50 p-4 rounded-lg italic text-stone-600 border border-stone-100">
+                    "Based on your US origin, we should prioritize the Portugal Fund route to avoid complex FATCA real estate reporting."
+                  </div>
+                  <div className="bg-amber-50 p-4 rounded-lg italic text-amber-900 border border-amber-100 ml-4">
+                    "Correct. How does the Italy Lump Sum tax apply to my capital gains from tech stock options?"
+                  </div>
+                </div>
+                <div className="p-4 border-t border-stone-100">
+                  <div className="relative">
+                    <input className="w-full bg-stone-50 border border-stone-200 p-3 text-xs focus:outline-none focus:border-amber-600" placeholder="Ask about Succession Tax..." />
+                    <ArrowRight size={16} className="absolute right-3 top-3 text-stone-400" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Document Roadmap */}
+              <div className="bg-stone-900 text-white p-8">
+                <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-stone-500 mb-6">Filing Roadmap (Phase 01)</h3>
+                <div className="space-y-6">
+                  {[
+                    { t: 'Proof of Funds', d: 'Investment source audit' },
+                    { t: 'FBI Background', d: 'Required for US citizens' },
+                    { t: 'Health Insurance', d: 'Schengen-compliant coverage' }
+                  ].map((step, i) => (
+                    <div key={i} className="flex gap-4">
+                      <div className="w-5 h-5 rounded-full border border-amber-500 flex items-center justify-center text-[8px] text-amber-500">{i+1}</div>
+                      <div>
+                        <p className="text-xs font-serif italic">{step.t}</p>
+                        <p className="text-[9px] text-stone-500 uppercase mt-1 tracking-tighter">{step.d}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] selection:bg-amber-100 selection:text-amber-900">
+      <Navigation />
+      
+      <AnimatePresence mode="wait">
+        {view === 'landing' && <Hero key="hero" />}
+        {view === 'audit' && <AuditExperience key="audit" />}
+        {view === 'portal' && <ClientPortal key="portal" />}
+      </AnimatePresence>
+
+      <footer className="py-12 border-t border-stone-200 bg-white">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="flex items-center gap-2 opacity-30 grayscale">
+             <div className="w-5 h-5 bg-slate-950 rounded-sm"></div>
+             <span className="font-serif text-sm tracking-widest uppercase">Mosaico Advisory</span>
+          </div>
+          <p className="text-[9px] text-stone-400 uppercase tracking-[0.3em]">
+            Investment Migration Council Member • 2025 Market Intelligence
+          </p>
+          <div className="flex gap-6 text-[9px] font-black uppercase tracking-widest text-slate-400">
+            <span className="hover:text-amber-700 cursor-pointer">Security Protocol</span>
+            <span className="hover:text-amber-700 cursor-pointer">Terms of Mandate</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
